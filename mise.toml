@@ -1,0 +1,5 @@
+# Linters for scripts/ci.sh. Run `mise install` after cloning; the linux CI job installs
+# the same versions with jdx/mise-action. Swift tests run on the host Swift or in podman (scripts/ci.sh).
+[tools]
+actionlint = "1.7.12"
+shellcheck = "0.11.0"

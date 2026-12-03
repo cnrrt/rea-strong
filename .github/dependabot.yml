@@ -1,0 +1,7 @@
+# Opens a PR when an action used in .github/workflows gets a new version. CI checks it like any PR.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
