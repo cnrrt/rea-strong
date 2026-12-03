@@ -1,0 +1,50 @@
+# XcodeGen spec (https://github.com/yonaskolb/XcodeGen). `xcodegen generate` writes
+# REAStrong.xcodeproj, which git ignores. The ios CI job generates it on every run.
+# The scripts read the project, scheme and app name from the `name` line below.
+name: REAStrong
+options:
+  deploymentTarget:
+    iOS: "26.0" # the owner's iPhone runs iOS 26 (docs/decisions.md)
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "6.0"
+packages:
+  WorkoutCore:
+    path: Packages/WorkoutCore
+targets:
+  REAStrong:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    dependencies:
+      - package: WorkoutCore
+    settings:
+      base:
+        # A new bundle ID installs as a separate app on the phone, without the old app's data.
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.cnrrt.reastrong
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_KEY_CFBundleDisplayName: REA-Strong
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
+        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_APPROACHABLE_CONCURRENCY: "YES"
+    scheme:
+      testTargets:
+        - AppUITests
+  AppUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - AppUITests
+    dependencies:
+      - target: REAStrong
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.cnrrt.reastrong.uitests
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: "YES"

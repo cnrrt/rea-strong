@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Refuses commits on main: every change reaches main through a pull request (AGENTS.md).
+# Enable once per clone: git config core.hooksPath scripts/hooks
+# Adapted from ai-interviewer's scripts/hooks/pre-commit, without its JD_MERGE exception.
+set -euo pipefail
+branch=$(git symbolic-ref --quiet --short HEAD || true)
+if [[ $branch == main ]]; then
+  cat >&2 <<'MSG'
+pre-commit: refusing to commit on main. Work in a worktree branch:
+  git fetch origin && git worktree add ../rea-strong-wt/<branch> -b <branch> origin/main
+then push it and open a pull request.
+MSG
+  exit 1
+fi
