@@ -1,6 +1,6 @@
 # Core 3: data flow
 
-A dispatch run moves the queue forward once. The T3 schedule starts one at 11:00 and one at 20:00 JST, and the owner can start one by saying "dispatch". T3 skips a scheduled run while it is closed. States follow the table in core 2 (`docs/core/02-data-model.md`); launch messages are in `docs/core/03-messages.md`.
+A dispatch run moves the queue forward once. The T3 schedule starts one at 11:00 and one at 20:00 JST, each in a fresh session of the T3 thread "REA-Strong dispatch", and the owner can start one by saying "dispatch" there. That thread works in the main checkout, where REA is registered (core 6), so the reviews and REA analysts a lead launches with shared isolation run there too. Both schedules post into it, so leave it unarchived. T3 skips a scheduled run while it is closed. States follow the table in core 2 (`docs/core/02-data-model.md`); launch messages are in `docs/core/03-messages.md`.
 
 ## Steps
 1. **Read.** Run `git pull --ff-only` in the main checkout, then read `docs/STATUS.md`; open issues and PRs (`gh issue list --state open --json number,title,labels,comments`, `gh pr list --json number,headRefName,statusCheckRollup`); the newest CI run on main (`gh run list --branch main --limit 1`); `free -m`; `adb devices` for a running emulator; `~/.local/state/rea-strong/last-phone-install`.
