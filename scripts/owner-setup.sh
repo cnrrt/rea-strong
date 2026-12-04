@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 #
 # The owner's one-time setup, in seven stages (issue #4, run by the owner in #5): a free Apple ID
-# for signing, xtool 1.24.0, xtool's sign-in, Developer Mode, the iPhone on USB, the first phone
+# for signing, xtool 1.24.0, xtool's sign-in, the iPhone on USB, Developer Mode, the first phone
 # install, and the CLAUDE_CODE_OAUTH_TOKEN secret for @claude. Each stage checks its result before
 # the next one starts, and a rerun skips the stages already done.
 # No password or token passes through this script: xtool and gh prompt for them themselves, and
-# `claude setup-token` prints its token straight to the terminal. Steps only a person can confirm
-# (the Apple ID, Developer Mode) are remembered in ~/.local/state/rea-strong/owner-setup, which
-# holds step names and no secrets. Delete that file to be asked again.
+# `claude setup-token` prints its token straight to the terminal. Only the Apple ID is the owner's
+# word, because no program can see it. The wizard remembers it as "apple-id" in
+# ~/.local/state/rea-strong/owner-setup, which holds step names and no secrets. Delete that file to
+# be asked again. The USB and Developer Mode stages are skipped once the first phone install is on
+# record (~/.local/state/rea-strong/last-phone-install, written by scripts/phone-install.sh), so
+# stage 7 does not need the phone.
 # Written with the /wizard skill. The block from "Wizard library" to "STAGES" is its library.
 
 # SC2329: the wizard library has helpers this wizard does not use, and retry_until calls functions by name.
@@ -250,6 +253,15 @@ xtool_logged_in() {
   [[ -x $XTOOL_BIN ]] && [[ $("$XTOOL_BIN" auth status 2>/dev/null | head -n1) == "Logged in." ]]
 }
 phone_listed() { [[ -n $(idevice_id -l 2>/dev/null) ]]; }
+# developer_mode_on asks the first listed phone for its Developer Mode status. idevicedevmodectl
+# prints "enabled" or "disabled" after the UDID, and "N/A" where the setting does not exist.
+developer_mode_on() {
+  local udid
+  udid=$(idevice_id -l 2>/dev/null | head -n1)
+  [[ -n $udid ]] && idevicedevmodectl --udid "$udid" list 2>/dev/null | grep -Eq '(^|[[:space:]])enabled[[:space:]]*$'
+}
+# first_install_done is true once scripts/phone-install.sh has finished once.
+first_install_done() { [[ -s $STATE_DIR/last-phone-install ]]; }
 secret_set() {
   gh secret list --repo "$REPO" --json name --jq '.[].name' 2>/dev/null | grep -qxF "$SECRET_NAME"
 }
@@ -284,6 +296,7 @@ preflight() {
     'curl|sudo dnf install curl' \
     'sha256sum|sudo dnf install coreutils' \
     'idevice_id|sudo dnf install libimobiledevice-utils' \
+    'idevicedevmodectl|sudo dnf install libimobiledevice-utils' \
     'claude|https://code.claude.com/docs'; do
     tool=${pair%%|*}
     hint=${pair#*|}
@@ -341,6 +354,7 @@ else
 fi
 if ((PATH_ADDED)); then
   warn "$HOME/.local/bin is not on your PATH. The wizard added it for this run; add it to your shell's PATH before running scripts/phone-install.sh by hand."
+  pause "Press Enter when you have read this"
 fi
 
 # ── 3. xtool sign-in ─────────────────────────────────────────────────────
@@ -349,26 +363,16 @@ if xtool_logged_in; then
   already "xtool auth status says Logged in"
 else
   say "xtool will ask for a login mode, your Apple ID, its password and a 2FA code."
-  say "Choose 1 (Password). Type the secrets into xtool's own prompts, which hide them."
+  say "Choose 1 (Password). xtool's password prompt hides what you type, and its 2FA prompt shows the code."
   say "If it asks you to select a team, pick the one it lists for this Apple ID."
   retry_until "xtool auth status says Logged in" "xtool is not logged in yet" log_in_xtool
 fi
 
-# ── 4. Developer Mode ────────────────────────────────────────────────────
-stage "Turn on Developer Mode on the iPhone"
-if is_done developer-mode; then
-  already "you said Developer Mode is on"
-else
-  step "On the iPhone, open Settings > Privacy & Security, scroll to the bottom, tap Developer Mode."
-  step "Switch it on, tap Restart, and after the restart tap Turn On and enter the passcode."
-  note "If the Developer Mode row is missing, answer no. Stage 5 plugs the phone in, and the row may show up after that. Stage 6 asks again."
-  note "The wizard cannot read this setting, so the answer is your word. xtool's guide says an install with Developer Mode off errors and asks for it."
-  if confirm "Is Developer Mode on?"; then mark_done developer-mode; fi
-fi
-
-# ── 5. iPhone on USB ─────────────────────────────────────────────────────
+# ── 4. iPhone on USB ─────────────────────────────────────────────────────
 stage "Plug in the iPhone and trust this computer"
-if phone_listed; then
+if first_install_done; then
+  already "the first install is on record, so the phone is not needed now"
+elif phone_listed; then
   already "idevice_id -l lists $(idevice_id -l | head -n1)"
 else
   step "Plug the iPhone into this computer with a USB cable and unlock it."
@@ -377,21 +381,35 @@ else
     "idevice_id -l lists no iPhone. Unlock the phone, tap Trust, try another cable or port" phone_listed
 fi
 
+# ── 5. Developer Mode ────────────────────────────────────────────────────
+stage "Turn on Developer Mode on the iPhone"
+if first_install_done; then
+  already "the first install is on record, so Developer Mode was on"
+elif developer_mode_on; then
+  already "idevicedevmodectl reports Developer Mode enabled"
+else
+  say "The Developer Mode row may be missing from Settings. Asking the phone to show it now."
+  idevicedevmodectl --udid "$(idevice_id -l | head -n1)" reveal || true
+  step "On the iPhone, open Settings > Privacy & Security, scroll to the bottom, tap Developer Mode."
+  step "Switch it on, tap Restart, and after the restart tap Turn On and enter the passcode."
+  note "The phone locks and may drop off USB while it restarts. Unlock it and wait for it to be listed again."
+  retry_until "idevicedevmodectl reports Developer Mode enabled" \
+    "Developer Mode is not enabled yet, or the phone is not connected. Unlock it and plug it in" developer_mode_on
+fi
+
 # ── 6. First phone install ───────────────────────────────────────────────
 stage "Install the app on the iPhone"
-if [[ -s $STATE_DIR/last-phone-install ]]; then
+if first_install_done; then
   already "the last install is on record: $(cut -d' ' -f1,2 "$STATE_DIR/last-phone-install")"
 else
-  if ! is_done developer-mode; then
-    say "Developer Mode was not on in stage 4. Check Settings > Privacy & Security > Developer Mode again."
-    confirm "Is Developer Mode on now?" || { printf '\n  Stopped. Turn on Developer Mode, then run this wizard again.\n\n'; exit 1; }
-    mark_done developer-mode
-  fi
   say "Running scripts/phone-install.sh. It needs a green CI run on main with an IPA artifact."
   say "Keep the phone unlocked and plugged in until it finishes."
   retry_until "scripts/phone-install.sh finished" \
     "scripts/phone-install.sh did not finish. Read its message above" "$ROOT/scripts/phone-install.sh"
-  note "If iOS shows an Untrusted Developer alert on first launch, xtool's first-app guide covers it."
+  printf '\n'
+  say "If iOS says Untrusted Developer when you open the app, trust your Apple ID on the phone:"
+  step "Settings > General > VPN & Device Management > your Apple ID's email > Trust."
+  pause "Press Enter when you have read this"
 fi
 
 # ── 7. @claude token ─────────────────────────────────────────────────────
