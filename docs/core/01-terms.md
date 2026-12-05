@@ -23,6 +23,7 @@ Each term means one thing in every file of this repo. States and limits are in c
 ## Shared resources
 - **Slot**: room for one running worker, review or REA analyst thread. Core 2 sets the limit.
 - **Emulator**: the Android emulator on mrid6 that runs Strong for REA analysts. While it runs, the slot limit drops to 1 (core 2).
+- **Emulator memory limit**: the `available` memory in `free -m` that starting the emulator needs. A thread starts the emulator, and a lead launches an `emulator` issue, only at or above it. Core 6 sets it.
 
 ## Code and delivery
 - **ci.sh**: the Linux checks, the same command in a worktree, on main and in the `linux` job.
