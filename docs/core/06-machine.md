@@ -17,16 +17,64 @@ Run `<tool> --version` for the installed version. The pinned versions below are 
 | `idevice_id` and usbmuxd | finding the iPhone on USB |
 | xtool 1.24.0, the Linux AppImage | `xtool install` in `scripts/phone-install.sh`, nothing else (core 4) |
 | `adb` | reaching the Android emulator, for REA |
-| Android SDK: command-line tools, emulator, a Google Play system image | running Strong. Installed under the home directory without sudo. The setup issue records the path here |
-| node and npx, from mise | running REA |
+| Android SDK at `~/Android/Sdk`: command-line tools, emulator, platform-tools, Android 14 Google Play x86_64 image | running Strong. Installed without sudo. The AVD is `strong-api34`. Commands are under Android emulator |
+| node and npx, from mise | running REA. REA 7.0.0 declares `engines.node` as `^22.23.4 \|\| ^24.22.1 \|\| >=26.12.1`, and REA runs on node 24.22.3. `mise install node@24.22.3` (2026-12-04 21:15:59) repointed the `lts`, `latest` and `24` links in `~/.local/share/mise/installs/node/` to 24.22.3. Every directory without its own node pin therefore moved from node 24.18.0 to 24.22.3: `mise current node` prints 24.22.3 outside the repo. The global mise config file (`node = "lts"`) is unchanged, and 24.18.0 is still installed |
 
 Swift is not installed on the host, because Swift 6.4 from swift.org cannot parse the version of Fedora 45's `ld` (`docs/research/2026-12-01-linux-ios-tools.md`). If agents need `sourcekit-lsp` later, the owner installs Fedora's `swift-lang`.
+
+## Android emulator
+Installed for issue #8 under the home directory without sudo. The SDK went in on 2026-12-04, and the AVD on 2026-12-05. Downloads from `dl.google.com` dropped the connection several times, so the system image went through `curl -C -` and its SHA-1 was checked against Google's manifest.
+
+| Item | Value |
+|---|---|
+| SDK path | `~/Android/Sdk` (command-line tools 24.0 in `cmdline-tools/latest`, emulator 37.3.10, platform-tools 37.0.3) |
+| System image | `system-images;android-34;google_apis_playstore;x86_64`, revision 14 (Android 14, with Google Play) |
+| AVD | `strong-api34`, device profile `pixel_7`, files in `~/.android/avd/strong-api34.avd` |
+| AVD settings | 2 GB RAM, 4 cores, 10 GB data partition, `PlayStore.enabled=yes`, `hw.gpu.enabled=yes` |
+
+Install, run once. `sdkmanager` here is a wrapper around Google's Android CLI. It finds the SDK root itself when the script sits in `<sdk>/cmdline-tools/latest/bin`, as it does below. `--sdk_root` is needed only when the script sits elsewhere, and the commands below pass it anyway.
+```sh
+export ANDROID_SDK_ROOT=$HOME/Android/Sdk
+mkdir -p $ANDROID_SDK_ROOT/cmdline-tools ~/Android/dl && cd ~/Android/dl
+curl -fL -C - -O https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip
+sha1sum commandlinetools-linux-17093898_latest.zip   # 004febf4fc1c08a429c3a8bb9811ce5b48c69652
+unzip -q commandlinetools-linux-17093898_latest.zip -d tmpx
+mv tmpx/cmdline-tools $ANDROID_SDK_ROOT/cmdline-tools/latest && rmdir tmpx
+SM=$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager
+yes | $SM --sdk_root=$ANDROID_SDK_ROOT --licenses
+$SM --sdk_root=$ANDROID_SDK_ROOT platform-tools emulator "system-images;android-34;google_apis_playstore;x86_64"
+echo no | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/avdmanager create avd \
+  --name strong-api34 --package "system-images;android-34;google_apis_playstore;x86_64" --device pixel_7
+sed -i 's/^PlayStore.enabled=.*/PlayStore.enabled=yes/; s/^hw.gpu.enabled=.*/hw.gpu.enabled=yes/' \
+  ~/.android/avd/strong-api34.avd/config.ini
+```
+- `avdmanager` wrote `PlayStore.enabled=no` for this Google Play image, so the `sed` line is needed.
+- When `sdkmanager` loses the connection on the 1.5 GB image, it restarts the file from zero. Download `https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-34_r14.zip` with `curl -C -`, check its SHA-1 (`01d32617fd1937e540faf8731d70cf50e35af854`), copy it to `$ANDROID_SDK_ROOT/.sdk/arch/01d32617fd1937e540faf8731d70cf50e35af854`, and run the `sdkmanager` install again. It then unpacks from that file.
+- T3's `device_list` lists the AVD and `device_open` boots it. `emulator -accel-check` reports "KVM (version 12) is installed and usable", and the emulator process holds `/dev/kvm` open.
+- The emulator is large, about 3.2 GB resident. A run on 2026-12-05 is in `docs/runs/2026-12-05-8.md`: with the owner's programs running, the kernel killed the emulator for lack of memory, and that also stopped T3 Code. Issue #23 asks the owner how to handle it.
 
 ## REA install
 - Registered with `claude mcp add --scope local`, run in the main checkout, at `rea-agents@7.0.0`. Local scope keeps it out of the owner's other projects and out of `@claude` on GitHub. It is registered for the main checkout's path, so REA analysts run there (core 3).
 - REA's skill sits in the main checkout's `.claude/skills/reverse-engineer-anything/`, which `.gitignore` keeps out of the repo.
 - REA's global `setup` command stays unused, because it writes to `~/.claude.json` and `~/.claude/skills/` for every project.
-- The setup issue records the exact commands here.
+- The package is installed outside every repo, in `~/.local/share/rea-agents`, and the registration points at its `scripts/rea.mjs` with an absolute node path. `rea update` does not refresh a local registration. To move to another release, install it there, run `claude mcp remove --scope local rea` in the main checkout and add it again, then replace the skill copy: `rm -r .claude/skills/reverse-engineer-anything`, then the `cp -r` from the new release's `skills/` (last command below).
+- `npm` ran the install script of `frida@17.23.2` and downloaded its binding: `~/.npm/_prebuilds/ada27f-frida-v17.23.2-napi-v8-linux-x64.tar.gz` is dated 2026-12-04 21:16:21, and `node_modules/rea-agents/node_modules/frida/build/frida_binding.node` exists. The "not yet covered by allowScripts" line in npm's output is a warning, and `npm config` shows `ignore-scripts = false`. REA imports `frida` in `dist/frida/FridaInstrumentationManager.js`, `dist/cli-runtime/fridaCommands-*.js` and `dist/mcp/createServer-*.js`. Phase a uses the adb operations. Whether any Frida operation works here was not tested.
+
+Commands, run on 2026-12-04 (`CLAUDE_CONFIG_DIR` unset):
+```sh
+mise install node@24.22.3
+export PATH=$HOME/.local/share/mise/installs/node/24.22.3/bin:$PATH
+mkdir -p ~/.local/share/rea-agents && cd ~/.local/share/rea-agents
+npm install --prefix . --no-audit --no-fund rea-agents@7.0.0
+
+cd ~/.t3/projects/rea-strong   # the main checkout
+claude mcp add --scope local rea -- \
+  "$HOME/.local/share/mise/installs/node/24.22.3/bin/node" \
+  "$HOME/.local/share/rea-agents/node_modules/rea-agents/scripts/rea.mjs" mcp
+mkdir -p .claude/skills
+cp -r ~/.local/share/rea-agents/node_modules/rea-agents/skills/reverse-engineer-anything .claude/skills/
+```
+Checks: `claude mcp list` in the main checkout shows `rea` as connected, `git status` there stays clean, `~/.claude.json` has no top-level `mcpServers.rea`, and `~/.claude/skills/` has no REA skill. In another directory, `claude mcp list` does not show `rea`.
 
 ## What agents may start
 - The emulator: only the thread that holds the emulator issue, one emulator at a time. The thread that starts it closes it before it ends, so the slot opens again.
@@ -39,6 +87,8 @@ Swift is not installed on the host, because Swift 6.4 from swift.org cannot pars
 | `~/.t3/projects/rea-strong` | the main checkout |
 | `../rea-strong-wt/<branch>` | a worktree made by hand. `delegate_task` picks its own path |
 | `~/rea-work/strong/<issue>/` | REA raw material, outside every repo |
+| `~/Android/Sdk`, `~/.android/avd/` | the Android SDK and the AVD (above) |
+| `~/.local/share/rea-agents` | the installed REA package |
 | `~/.local/state/rea-strong/last-phone-install` | the last phone install: time, commit, run id |
 | `.ci/` in each checkout | script output, ignored by git |
 
