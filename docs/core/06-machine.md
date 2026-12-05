@@ -51,7 +51,20 @@ sed -i 's/^PlayStore.enabled=.*/PlayStore.enabled=yes/; s/^hw.gpu.enabled=.*/hw.
 - `avdmanager` wrote `PlayStore.enabled=no` for this Google Play image, so the `sed` line is needed.
 - When `sdkmanager` loses the connection on the 1.5 GB image, it restarts the file from zero. Download `https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-34_r14.zip` with `curl -C -`, check its SHA-1 (`01d32617fd1937e540faf8731d70cf50e35af854`), copy it to `$ANDROID_SDK_ROOT/.sdk/arch/01d32617fd1937e540faf8731d70cf50e35af854`, and run the `sdkmanager` install again. It then unpacks from that file.
 - T3's `device_list` lists the AVD and `device_open` boots it. `emulator -accel-check` reports "KVM (version 12) is installed and usable", and the emulator process holds `/dev/kvm` open.
-- The emulator is large, about 3.2 GB resident. A run on 2026-12-05 is in `docs/runs/2026-12-05-8.md`: with the owner's programs running, the kernel killed the emulator for lack of memory, and that also stopped T3 Code. Issue #23 asks the owner how to handle it.
+- The emulator is large, about 3.2 GB resident. A run on 2026-12-05 is in `docs/runs/2026-12-05-8.md`: with the owner's programs running, the kernel killed the emulator for lack of memory, and that also stopped T3 Code. T3's `device_open` starts the emulator inside T3 Code's systemd scope, and that scope had `OOMPolicy=stop`. The owner's answer in #23 added the two rules below.
+- Emulator limit: 4096 MB. A thread starts the emulator only while `free -m` shows at least that much `available`. Below it, the thread gives the owner the number, and the owner closes programs before the session. In #8's run, the boot that started at 2707 MB with full swap was killed, and the boot at 3670 MB survived.
+- T3 Code's scope: a systemd user drop-in sets `OOMPolicy=continue`, so an OOM kill ends only the killed process and T3 Code keeps running. Set up on 2026-12-05:
+```sh
+mkdir -p ~/.config/systemd/user/app-com.t3tools.T3Code-.scope.d
+cat > ~/.config/systemd/user/app-com.t3tools.T3Code-.scope.d/50-oom-policy.conf <<'EOF'
+# REA-Strong #23: when the kernel OOM-kills a process in T3 Code's scope, such as the Android emulator, systemd keeps the rest of T3 Code running.
+[Scope]
+OOMPolicy=continue
+EOF
+systemctl --user daemon-reload
+systemctl --user show -p Id -p OOMPolicy 'app-com.t3tools.T3Code-*.scope'
+```
+- The last command prints `OOMPolicy=continue` for each loaded T3 Code scope. On 2026-12-05 the running scope took the drop-in at the `daemon-reload`, and `DropInPaths` listed the file. A scope that T3 Code starts after that has not been checked yet.
 
 ## REA install
 - Registered with `claude mcp add --scope local`, run in the main checkout, at `rea-agents@7.0.0`. Local scope keeps it out of the owner's other projects and out of `@claude` on GitHub. It is registered for the main checkout's path, so REA analysts run there (core 3).
@@ -77,7 +90,7 @@ cp -r ~/.local/share/rea-agents/node_modules/rea-agents/skills/reverse-engineer-
 Checks: `claude mcp list` in the main checkout shows `rea` as connected, `git status` there stays clean, `~/.claude.json` has no top-level `mcpServers.rea`, and `~/.claude/skills/` has no REA skill. In another directory, `claude mcp list` does not show `rea`.
 
 ## What agents may start
-- The emulator: only the thread that holds the emulator issue, one emulator at a time. The thread that starts it closes it before it ends, so the slot opens again.
+- The emulator: only the thread that holds the emulator issue, one emulator at a time, at or above the emulator limit (Android emulator). The thread that starts it closes it before it ends, so the slot opens again.
 - Containers: only the Swift test container that `scripts/ci.sh` starts with `--rm`. Every other container belongs to the owner. When memory runs short, tell the owner instead of stopping someone else's program.
 - The iPhone: the owner runs `scripts/phone-install.sh`. An agent runs it only when the owner asks in that thread.
 
