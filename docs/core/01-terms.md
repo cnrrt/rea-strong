@@ -5,7 +5,7 @@ Each term means one thing in every file of this repo. States and limits are in c
 ## People and threads
 - **Owner**: the person the app is for. Decides every rule change, account, payment and action that cannot be undone. Merges PRs until M1 is done.
 - **Lead**: a T3 thread in this repo's main checkout. It dispatches, reviews, merges under core 7 and records. It writes no app code.
-- **Dispatch run**: a lead thread started by the T3 schedule at 11:00 or 20:00 JST, or by the owner saying "dispatch". It moves the queue forward once and is then settled.
+- **Dispatch run**: one lead session that moves the queue forward once. The T3 schedule starts one at 11:00 and 20:00 JST in the "REA-Strong dispatch" thread (core 3), and the owner can start one by saying "dispatch".
 - **Worker**: a thread in its own worktree that does one issue and ends with a PR.
 - **Review**: an Opus thread that judges one PR against its issue's Done when.
 - **REA analyst**: a thread on mrid6 that observes Strong with REA and the Android emulator and writes what it saw in its own words.

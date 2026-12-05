@@ -88,6 +88,9 @@ REA has no iOS support, and Strong has an Android app from the same company. The
 ### Lead, workers, reviews and dispatch runs (owner, 2026-12-01)
 The model is interview-preparation's, where threads end without losing work because the rules and the state live outside chat. Dispatch runs at 11:00 and 20:00 JST fall between interview-preparation's 09:00, 13:00 and 17:00. There are 2 slots, and 1 while the emulator runs, because the threads and the emulator share mrid6's memory with the owner's programs. Workers and REA analysts use Sonnet 5.5; reviews use Opus 5.5.
 
+### Dispatch runs in one thread in the main checkout (owner, 2026-12-03)
+The first scheduled run, at 20:00 JST on 2026-12-03, started in a new T3 worktree. REA is registered for the main checkout's path only, so an REA analyst launched from that lead with shared isolation would lack REA's tools (#15). T3's `schedule_task` cannot choose where a new thread starts, but it can bind a schedule to one thread and start a fresh session there for each run. Both schedules are bound to the thread "REA-Strong dispatch", which works in the main checkout. The rejected options were setting the T3 project's default thread mode to local, untested for scheduled runs, and keeping leads in worktrees, which would have needed another way to start REA analysts.
+
 ### The owner merges until M1 (owner, 2026-12-01)
 Until the product docs exist, the owner checks each change. After M1, the lead merges a PR once a review approved it and both checks passed, so updates reach the phone without waiting on the owner. omarchy-apple-dev's `AGENTS.md` works the same way.
 
