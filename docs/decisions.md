@@ -99,3 +99,13 @@ As in interview-preparation.
 
 ### Swift skills for agents (owner, 2026-12-01)
 Paul Hudson's SwiftUI Pro, Swift Testing Pro and Swift Concurrency Pro, each read and license-checked first, then committed under `.claude/skills/` at a pinned commit, so `@claude` runs get them too. SwiftData Pro follows if M1 picks SwiftData. They arrive in their own PR.
+
+Added 2026-12-05 in the PR that closes #6. Each skill is MIT licensed (Copyright 2026 Paul Hudson), and its `LICENSE` sits in the skill's folder. The folder holds the source repo's `SKILL.md` and `references/` at these commits:
+
+| Skill | Source repo | Commit |
+|---|---|---|
+| `swiftui-pro` 2.0.0 | [twostraws/SwiftUI-Agent-Skill](https://github.com/twostraws/SwiftUI-Agent-Skill) | `f2920b63995263f57b3e198674e89a602efba6d2` |
+| `swift-testing-pro` 1.0 | [twostraws/Swift-Testing-Agent-Skill](https://github.com/twostraws/Swift-Testing-Agent-Skill) | `2d6bba14a3c8bf3694f218b92fffe617c41ae43e` |
+| `swift-concurrency-pro` 1.0 | [twostraws/Swift-Concurrency-Agent-Skill](https://github.com/twostraws/Swift-Concurrency-Agent-Skill) | `bee3f69ba17142da148d3c5406f148ed62592b69` |
+
+The copies leave out the repos' plugin packaging (`.claude-plugin/`, the nested `skills/` copy), `agents/openai.yaml` and the icons. The files are not edited, so they are not in the style of the `unslop` skill, and where they disagree with `AGENTS.md`, `docs/core/` or `project.yml`, those win. The PR for #6 lists the disagreements. An update copies the new commit over the folder and changes the commit here.
