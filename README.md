@@ -29,6 +29,8 @@ scripts/ci.sh
 
 This route needs no paid developer account and works from Linux.
 
+`scripts/owner-setup.sh` walks through the first-time steps below, asks you to create the signing Apple ID, sets the `CLAUDE_CODE_OAUTH_TOKEN` secret for `@claude`, and skips what is already done.
+
 1. Install [xtool](https://github.com/xtool-org/xtool) and sign in with a free Apple ID: `xtool auth login`.
 2. Turn on Developer Mode on the iPhone (Settings > Privacy & Security > Developer Mode).
 3. Plug in the iPhone and run `scripts/phone-install.sh`. It downloads the newest unsigned IPA from `main`, and `xtool install` signs and installs it.
