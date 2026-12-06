@@ -26,6 +26,7 @@ targets:
       base:
         # A new bundle ID installs as a separate app on the phone, without the old app's data.
         PRODUCT_BUNDLE_IDENTIFIER: io.github.cnrrt.reastrong
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_KEY_CFBundleDisplayName: REA-Strong
