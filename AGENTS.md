@@ -26,4 +26,5 @@ A new thread continues from the repo and the issues alone, so nothing lives only
 - Strong's code, icons, images and text stay out of this repo. REA raw material stays in `~/rea-work/strong/` (`docs/core/04-architecture.md`).
 - Secrets and sign-ins stay in GitHub Actions secrets or in each tool's own store on mrid6 (`docs/core/06-machine.md`).
 - The owner decides publishing, payments, Apple and Google accounts, product rules, and changes to `docs/core/`. Ask with an issue labelled `needs-owner`, then continue with work that does not depend on the answer.
+- Where a skill in `.claude/skills/` conflicts with `AGENTS.md`, `docs/core/` or `project.yml`, the repo's files win. In a review, a skill's findings outside the issue's Done when and the core files are notes and leave the verdict as it is. PR #22's body lists the conflicts known so far.
 - Files agents read are English and follow the `unslop` skill. Replies to the owner are Chinese. The machine clock is JST.
