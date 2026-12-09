@@ -1,6 +1,6 @@
 # Decisions
 
-Why each component and rule is here. A PR that adds, drops or swaps one writes its reason here, with the date of the decision. "Owner" marks the owner's answers from the grilling rounds on 2026-12-01. Sources for tool facts are in `docs/research/`. Research notes written before then cite the open questions D-1 to D-11; `git log -p docs/STATUS.md` shows them, and each answer is an entry below.
+Why each component and rule is here. A PR that adds, drops or swaps one writes its reason here, with the date of the decision. "Owner" marks the owner's answers, from the grilling rounds on 2026-12-01 or from a later `needs-owner` issue. Sources for tool facts are in `docs/research/`. Research notes written before the grilling rounds cite the open questions D-1 to D-11; `git log -p docs/STATUS.md` shows them, and each answer is an entry below.
 
 ## Product
 
