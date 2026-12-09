@@ -10,7 +10,7 @@ What the code is made of, how a build reaches the owner's iPhone, and how REA st
 | `AppUITests/` | XCTest UI tests | the `ios` job |
 | `project.yml` | the XcodeGen spec: one iPhone app target, iOS 26.0 minimum, Swift 6 with main-actor isolation by default | the `ios` job runs `xcodegen generate` |
 
-Logic that needs no Apple framework goes in WorkoutCore, where its tests run on mrid6 in about a minute. A UI test keeps a named screenshot of each screen it checks (`XCTAttachment` with `lifetime = .keepAlways`). Those screenshots are the only way an agent sees the app.
+Logic that needs no Apple framework goes in WorkoutCore, where its tests run on mrid6 in about a minute. A UI test keeps a named screenshot of each screen it checks (`XCTAttachment` with `lifetime = .keepAlways`). Those screenshots are the only way an agent sees the app. Layouts target the owner's iPhone. From the SwiftUI Pro skill's `references/resizability.md`, follow the rules that apply on any iPhone and skip the ones for iPhone Duo's two displays and its fold (`docs/decisions.md`).
 
 ## Checks
 Both run on every PR and every push to `main`, and a PR merges only when both pass.
