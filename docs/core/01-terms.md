@@ -29,7 +29,7 @@ Each term means one thing in every file of this repo. States and limits are in c
 - **ci.sh**: the Linux checks, the same command in a worktree, on main and in the `linux` job.
 - **ios job**: the app build and UI tests on GitHub's `xcode-27` runner, the only place the app compiles.
 - **ci-fetch**: `scripts/ci-fetch.sh`, which downloads a CI run's logs and screenshots.
-- **Unsigned IPA**: the app package each push to main uploads as a CI artifact.
+- **Unsigned IPA**: the app package a CI run on main uploads as an artifact.
 - **Phone install**: `scripts/phone-install.sh`, run with the iPhone on USB. xtool signs the newest unsigned IPA with the free Apple ID; the signature lasts 7 days.
 
 ## REA

@@ -13,7 +13,7 @@ What the code is made of, how a build reaches the owner's iPhone, and how REA st
 Logic that needs no Apple framework goes in WorkoutCore, where its tests run on mrid6 in about a minute. A UI test keeps a named screenshot of each screen it checks (`XCTAttachment` with `lifetime = .keepAlways`). Those screenshots are the only way an agent sees the app.
 
 ## Checks
-Both run on every PR and every push to `main`, and a PR merges only when both pass.
+Both run on every PR and on pushes to `main`, and a PR merges only when both pass. When pushes to `main` come quickly, a running run finishes, and of the runs queued behind it only the newest runs. The others end `cancelled`.
 
 | Check | Runs | On |
 |---|---|---|
@@ -23,7 +23,7 @@ Both run on every PR and every push to `main`, and a PR merges only when both pa
 The `ios` job uploads the `ios-test` artifact: `summary.json`, `xcodebuild.log`, and the screenshots under `attachments/`. `scripts/ci-fetch.sh` downloads it. `DEVELOPER_DIR` in `.github/workflows/ci.yml` pins Xcode, and a move to a newer Xcode is its own PR.
 
 ## From main to the iPhone
-1. On each push to `main`, the `ios` job also runs `scripts/ios-ipa.sh` and uploads the `unsigned-ipa` artifact, which GitHub keeps for 30 days.
+1. In each run on `main` that is not cancelled, the `ios` job also runs `scripts/ios-ipa.sh` and uploads the `unsigned-ipa` artifact, which GitHub keeps for 30 days.
 2. The owner plugs in the iPhone and runs `scripts/phone-install.sh`. It downloads the IPA from the newest green run on `main`, and `xtool install` signs it with the signing Apple ID and installs it.
 3. The signature lasts 7 days. After that the app stops opening until the next install, and its data stays. xtool prefixes the bundle ID with `XTL-<team ID>`, and the team ID belongs to the signing Apple ID, so each install replaces the same app.
 4. The script writes the install time to `~/.local/state/rea-strong/last-phone-install`, which dispatch runs read (core 3).
