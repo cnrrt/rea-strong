@@ -252,13 +252,30 @@ log_in_xtool() { "$XTOOL_BIN" auth login && xtool_logged_in; }
 xtool_logged_in() {
   [[ -x $XTOOL_BIN ]] && [[ $("$XTOOL_BIN" auth status 2>/dev/null | head -n1) == "Logged in." ]]
 }
-phone_listed() { [[ -n $(idevice_id -l 2>/dev/null) ]]; }
+# first_phone prints the UDID of the first listed iPhone.
+first_phone() { idevice_id -l 2>/dev/null | head -n1; }
+# phone_trusted is true once that iPhone trusts this computer. usbmuxd lists a phone that is still
+# waiting for the Trust tap, so being listed is not enough.
+phone_trusted() {
+  local udid
+  udid=$(first_phone)
+  [[ -n $udid ]] && idevicepair --udid "$udid" validate >/dev/null 2>&1
+}
 # developer_mode_on asks the first listed phone for its Developer Mode status. idevicedevmodectl
 # prints "enabled" or "disabled" after the UDID, and "N/A" where the setting does not exist.
 developer_mode_on() {
   local udid
-  udid=$(idevice_id -l 2>/dev/null | head -n1)
+  udid=$(first_phone)
   [[ -n $udid ]] && idevicedevmodectl --udid "$udid" list 2>/dev/null | grep -Eq '(^|[[:space:]])enabled[[:space:]]*$'
+}
+# check_developer_mode is stage 5's check. While Developer Mode is not enabled, each call asks the
+# phone to show the setting again, so a reveal that failed once gets another try.
+check_developer_mode() {
+  local udid
+  developer_mode_on && return 0
+  udid=$(first_phone)
+  [[ -n $udid ]] && idevicedevmodectl --udid "$udid" reveal
+  return 1
 }
 # first_install_done is true once scripts/phone-install.sh has finished once.
 first_install_done() { [[ -s $STATE_DIR/last-phone-install ]]; }
@@ -296,6 +313,7 @@ preflight() {
     'curl|sudo dnf install curl' \
     'sha256sum|sudo dnf install coreutils' \
     'idevice_id|sudo dnf install libimobiledevice-utils' \
+    'idevicepair|sudo dnf install libimobiledevice-utils' \
     'idevicedevmodectl|sudo dnf install libimobiledevice-utils' \
     'claude|https://code.claude.com/docs'; do
     tool=${pair%%|*}
@@ -372,13 +390,13 @@ fi
 stage "Plug in the iPhone and trust this computer"
 if first_install_done; then
   already "the first install is on record, so the phone is not needed now"
-elif phone_listed; then
-  already "idevice_id -l lists $(idevice_id -l | head -n1)"
+elif phone_trusted; then
+  already "idevicepair validate accepts $(first_phone)"
 else
   step "Plug the iPhone into this computer with a USB cable and unlock it."
   step "Tap Trust on the phone when it asks, and enter the passcode."
-  retry_until "idevice_id -l lists an iPhone" \
-    "idevice_id -l lists no iPhone. Unlock the phone, tap Trust, try another cable or port" phone_listed
+  retry_until "idevicepair validate accepts the iPhone" \
+    "The iPhone does not trust this computer yet, or is not connected. Unlock the phone and tap Trust. With no Trust prompt, replug it or try another cable or port" phone_trusted
 fi
 
 # ── 5. Developer Mode ────────────────────────────────────────────────────
@@ -388,13 +406,12 @@ if first_install_done; then
 elif developer_mode_on; then
   already "idevicedevmodectl reports Developer Mode enabled"
 else
-  say "The Developer Mode row may be missing from Settings. Asking the phone to show it now."
-  idevicedevmodectl --udid "$(idevice_id -l | head -n1)" reveal || true
+  say "The Developer Mode row may be missing from Settings. Each check asks the phone to show it."
   step "On the iPhone, open Settings > Privacy & Security, scroll to the bottom, tap Developer Mode."
   step "Switch it on, tap Restart, and after the restart tap Turn On and enter the passcode."
   note "The phone locks and may drop off USB while it restarts. Unlock it and wait for it to be listed again."
   retry_until "idevicedevmodectl reports Developer Mode enabled" \
-    "Developer Mode is not enabled yet, or the phone is not connected. Unlock it and plug it in" developer_mode_on
+    "Developer Mode is not enabled yet, or the phone is not connected. Unlock it and plug it in" check_developer_mode
 fi
 
 # ── 6. First phone install ───────────────────────────────────────────────
