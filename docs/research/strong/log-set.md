@@ -1,58 +1,84 @@
 # Logging a set
 
-Not observed in Strong. v6.3.1 stops at its sign-in screen ([sign-in.md](sign-in.md), #38). Everything below comes from Strong's public help center, read on 2026-12-10 and restated here. Most pages date from 2021 and 2022, so v6.3.1 may differ.
+Observed on 2026-12-10 in Strong v6.3.1 (version code 603032) on the Android 14 emulator (#10), with the default units (lb and miles). The sections below describe the app unless a heading says "help center".
 
 ## Terms
-- Log Workout: the screen of a workout in progress.
-- Exercise, Set: a workout is an ordered list of exercises, and each exercise has one or more sets.
-- Set tag: an optional mark on a set, one of Warm-up, Drop Set or Failure.
-- RPE: effort rating of a set, 6 to 10 in half steps.
-- Superset, Circuit: exercises grouped to be done in turn. Circuit is the word for three or more.
-- Exercise Note, Workout Note, Pinned Note.
+- Set: one row under an exercise. Columns are the set number, "Previous", the values, and a check mark.
+- Set tag: an optional mark on a set, one of Warm up (W), Drop set (D) or Failure (F).
+- RPE: an effort rating of a set, 6 to 10 in half steps.
+- Focus metric: one measure per exercise that Strong compares with the last time.
 
 ## Screens and steps
-1. The Log Workout screen has a workout note field at the top, then each exercise with its sets.
-2. The person enters a set's values, such as weight and reps, and ticks its checkbox to complete it.
-3. Completing a set starts the rest timer ([rest-timer.md](rest-timer.md)).
-4. A "Next" button moves through the sets. In a superset it jumps to the next set of the next exercise in the group.
+1. Tap a value field. Strong's own number pad opens.
+2. Type the value. "Next" moves from weight to reps, then to the rest time under the set if it has one, then to the next set.
+3. Tap the check mark. The row turns green and its values lose their boxes. The rest timer starts ([rest-timer.md](rest-timer.md)).
+4. Tapping the check mark again makes the row editable. The timer under it stops running.
 
-## Controls
+The check mark is greyed and does nothing while a required value is missing.
+
+## What each category records
+The exercise library gives every exercise a category. A custom exercise picks one of the same list.
+
+| Category | Fields | Seen with |
+|---|---|---|
+| Barbell, Dumbbell, Machine/Other | LB, Reps | Squat, Arnold Press, Lat Pulldown (Single Arm) |
+| Bodyweight | (+LB) added weight, Reps | Chest Dip, Push Up, Pull Up |
+| Assisted Bodyweight | (-LB) assistance, Reps | Pull Up (Assisted) |
+| Reps Only | Reps | Flat Leg Raise (category inferred from the single column) |
+| Cardio | MI., Time | Running |
+| Duration | Time | Plank |
+
+A bodyweight set can be completed with reps alone.
+
+## Controls on a set and an exercise
 | Control | What it does |
 |---|---|
-| Set number in the "Set" column | opens the tag menu; picking the same tag again removes it |
-| Checkbox on a set | marks the set complete |
-| "Add Set" | adds a set to the exercise |
-| Swipe on a set | deletes it |
-| "Add Exercises" | picks from the exercise library or creates a custom exercise |
-| Drag on an exercise name | reorders exercises |
-| Tap on an exercise name | opens its detail screen ([history.md](history.md)) |
-| Reps field, then the RPE key on the keyboard | records RPE; pressing the chosen value again clears it |
-| Weight field, then the plate key on the keyboard | plate calculator for barbell and machine exercises (Strong PRO) |
-| More (...) on an exercise | add a note, set rest times, change the bar type, add warm-up sets (Strong PRO), create a superset |
-| Pin button on an exercise note | keeps the note on the exercise for later workouts; pressing again unpins it |
+| Set number | opens a menu with the three tags, each with a "?" explanation, and "Delete Timer" |
+| Check mark | completes the set |
+| "Add Set" | adds a set. The button also shows the rest time the new set gets. In one case the new row showed the reps of the set above in lighter grey |
+| Chart-like button beside the exercise name | picks the focus metric. For a barbell exercise the choices are total volume, volume increase, total reps and weight per rep |
+| Exercise name | opens the exercise's detail screen ([history.md](history.md)) |
+| "..." on an exercise (seen in the template editor) | add a note, add a sticky note, add warm-up sets, update rest timers, replace the exercise, create a superset, preferences, remove the exercise |
 
-- Warm-up sets count in no chart or metric. Warm-up sets can be added one by one with the tag, free, or in bulk with the warm-up calculator (Strong PRO).
-- A Failure tag means one more rep was tried and missed.
-- A Drop Set is part of a run of sets done without rest.
-- On Android a superset is made from an exercise's More menu: choose the exercises, then press the link button. Grouped exercises show a vertical line at their left.
+"Preferences" opens the exercise detail screen, which holds the rest timer settings and the weight unit for that exercise.
+
+A set tagged as warm-up shows W in place of its number, the other sets renumber from 1, and it gets no rest timer by default. Drop set and Failure were not applied.
+
+## Number pad
+- Digits, a decimal point, backspace, a button that hides the pad, minus and plus steppers, and "Next".
+- On a barbell weight field one key opens the plate calculator. In the free version it shows a paid-plan dialog.
+- On a reps field the decimal point is gone and there is an RPE key. It opens a row of ratings from 6 to 10 with a "?" explanation. The chosen rating shows as a small number on the reps field, and later as "@ 8" in the "Previous" column.
+- On a time field, digits fill minutes and seconds from the right (typing 135 gives 1:35).
+
+## Adding exercises
+"Add Exercise" opens a list with "Search", "Filter", "Sort by" and a menu (create an exercise, show archived ones). Each row has a picture, a name and a body part. Several rows can be selected and added with a check mark button, and with two or more selected a second button adds them as a superset. Creating an exercise asks for a name, photos or videos, a category and a body part.
 
 ## Per-side, timed and as-many-reps-as-possible sets
-- Per side: no page read describes a set logged once per side. For dumbbell exercises, Android doubles the weight when it computes volume; iPhone has a setting for this.
-- Timed: the focus metrics include total time, average time and total distance, depending on the exercise's category, so some categories record time or distance instead of weight and reps (inferred). No page read shows the entry fields or a set timer.
-- As many reps as possible: no page read mentions it, and none of the three set tags means it.
+- **Per side.** Strong has no per-side mark, category or exercise setting that was seen. A one-arm exercise is its own library entry, such as Lat Pulldown (Single Arm), with one weight field and one reps field. For a dumbbell exercise the field holds the weight of one dumbbell and Strong doubles it in volume and in "Max weight" (30 lb for 10 reps counted as 600 lb of volume).
+- **Timed.** The Duration category records a time that the person types. No stopwatch or countdown for the set itself was seen.
+- **As many reps as possible.** No tag, category or setting for it was seen in the set menu, the exercise menu, the category list or the exercise preferences. Failure marks a missed rep and means something else.
+
+The owner's v1 needs per-side and as-many-reps-as-possible sets ([decisions](../../decisions.md)), so their design cannot be copied from Strong.
+
+## Help center
+These points were not tried in the app. Most pages date from 2021 and 2022.
+
+- Warm-up sets count in no chart or metric.
+- Swiping a set deletes it. Dragging an exercise name reorders exercises.
+- A Failure tag means one more rep was tried and missed. A Drop set is part of a run of sets done without rest.
+- In a superset, "Next" jumps to the next set of the next exercise in the group, and grouped exercises show a vertical line at their left.
 
 ## Not observed
-- The layout of a set row, the units, the keyboard and its keys.
-- The exercise categories and which fields each one records, including bodyweight, assisted, timed and distance exercises.
-- How a completed set looks, and whether it can be unticked or edited.
-- Whether Strong has a per-side or as-many-reps-as-possible option anywhere.
+- Drop set and Failure sets, and supersets.
+- Deleting and reordering sets and exercises.
+- A set tagged warm-up on an exercise with a warm-up rest time above 0:00.
+- Metric units.
+- The app-wide settings, where a per-side or as-many-reps option could still exist.
 
 ## Sources
 - https://help.strongapp.io/article/229-my-first-workout (updated 2022-02-14)
 - https://help.strongapp.io/article/166-set-tags (2021-02-08)
 - https://help.strongapp.io/article/230-about-rpe
 - https://help.strongapp.io/article/98-supersets-and-circuits (2021-02-08)
-- https://help.strongapp.io/article/134-about-notes (2023-03-06)
-- https://help.strongapp.io/article/169-plate-calculator and https://help.strongapp.io/article/171-warm-up-calculator
 - https://help.strongapp.io/article/226-focus-metric (2024-09-20)
 - https://help.strongapp.io/article/101-how-are-dumbbell-exercises-counted (2021-02-08)
