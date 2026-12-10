@@ -8,7 +8,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # A new push to a PR cancels its older run; runs on main always finish, so each one leaves an IPA.
+  # A new push to a PR cancels its older run. On main, a running run finishes, and of the runs queued
+  # behind it only the newest builds; the others end cancelled (docs/core/04-architecture.md).
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -40,8 +41,8 @@ jobs:
           path: .ci/ios-test/
           if-no-files-found: warn
           retention-days: 14
-      # Push and manual runs on main both leave an IPA; `gh workflow run ci.yml --ref main` rebuilds
-      # an expired one (docs/core/04-architecture.md).
+      # Each run on main that is not cancelled leaves an IPA, whether a push or a manual run started it.
+      # `gh workflow run ci.yml --ref main` rebuilds an expired one (docs/core/04-architecture.md).
       - name: Build unsigned IPA
         if: github.event_name != 'pull_request'
         run: scripts/ios-ipa.sh

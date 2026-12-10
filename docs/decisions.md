@@ -70,7 +70,9 @@ The app target sets `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` and `SWIFT_APPRO
 The owner chose a separate free Apple ID over the US$99-a-year Apple Developer Program. `scripts/phone-install.sh` installs the newest unsigned IPA from `main` with `xtool install`, which signs it without the iOS SDK. The cost: a free signature lasts 7 days, so the owner plugs in the iPhone at least once a week, and Developer Mode stays on. xtool's password login uses private Apple APIs, and its guide suggests a throwaway Apple ID for it, so the owner's main Apple ID stays out of it.
 
 ### Unsigned IPA from main (2026-11-29, 2026-12-03)
-Every push to `main` and every manual run of the workflow on `main` builds it, and GitHub keeps it for 30 days. The manual run rebuilds it after it expires.
+A push to `main` and a manual run of the workflow on `main` each build it, and GitHub keeps it for 30 days. The manual run rebuilds it after it expires.
+
+When pushes to `main` come while a run is going, that run finishes, and of the runs queued behind it only the newest builds. The others end `cancelled` with no jobs, as runs 48231154200 and 48231175774 did on 2026-12-09. `scripts/phone-install.sh` takes the IPA from the newest green run, so a skipped build costs the phone nothing.
 
 ## REA
 
