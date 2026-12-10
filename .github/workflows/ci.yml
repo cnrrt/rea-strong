@@ -41,7 +41,8 @@ jobs:
           path: .ci/ios-test/
           if-no-files-found: warn
           retention-days: 14
-      # Each run on main that is not cancelled leaves an IPA, whether a push or a manual run started it.
+      # A run on main leaves an IPA only when its ios job passes and the run is not cancelled, whether a
+      # push or a manual run started it.
       # `gh workflow run ci.yml --ref main` rebuilds an expired one (docs/core/04-architecture.md).
       - name: Build unsigned IPA
         if: github.event_name != 'pull_request'
