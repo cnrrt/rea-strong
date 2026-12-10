@@ -29,6 +29,9 @@ M1's data model layer chooses it, leaning to SwiftData. The app never builds on 
 ### iPhone only, iOS 26.0 minimum (owner, 2026-12-01)
 The owner's iPhone runs iOS 26. `TARGETED_DEVICE_FAMILY = 1` leaves out iPad layouts and iPad screenshots.
 
+### Layouts for the owner's iPhone, not iPhone Duo (owner, 2026-12-09)
+The SwiftUI Pro skill from #6 covers iPhone Duo, Apple's folding iPhone, in `references/resizability.md`. iPhone Duo identifies as a phone, and the app's space changes as it opens and closes. The app is for the owner's own use, and agents see its layouts only in the `ios` job's screenshots. So agents follow the rules in that file that apply on any iPhone, such as safe areas, the tab bar and toolbar, and system sheets, and skip the ones for iPhone Duo's two displays and its fold (#24). The rejected option was supporting iPhone Duo too. Whether the `ios` job's runner has an iPhone Duo simulator is not known, so agents might not see those layouts. If the owner's iPhone is or becomes an iPhone Duo, the question comes back.
+
 ### MIT license (owner, 2026-12-01)
 Anyone may reuse the code if they keep the copyright notice.
 
