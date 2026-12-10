@@ -41,7 +41,7 @@ A rest ran out while the home screen was in front. The log shows Strong taking a
 - It asks for permission to post notifications, schedule exact alarms, vibrate, hold a wake lock and run a foreground service, including a media playback one.
 
 ## Help center
-These points were not tried in the app. The page was last updated on 2021-02-08.
+These points were not tried in the app. The rest timer page was last updated on 2021-02-08, and the templates page on 2021-05-20.
 
 - The app's settings under "Rest Timer" change the sound and other behavior, including opening a full-screen timer by default.
 - The timer is not available while editing a template.

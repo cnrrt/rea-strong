@@ -43,7 +43,7 @@ A new template first shows a dialog that explains templates. The editor then has
 A second way in is "Perform Again" on a past workout ([history.md](history.md)). It opens a workout holding that workout's exercises, sets, values and effort ratings.
 
 ## Help center
-These points were not tried in the app. The pages date from 2021 and 2022.
+These points were not tried in the app. The pages were last updated between 2021 and 2023.
 
 - Notes saved in a template are copied into the new workout.
 - Archiving moves a template to an Archived folder instead of deleting it.
