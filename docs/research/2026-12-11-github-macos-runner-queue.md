@@ -6,7 +6,7 @@ Question from issue #44: why did four `ios` jobs on the `xcode-27` runner end `c
 - This account can run 5 macOS jobs at once on GitHub-hosted runners, if it is on the Free or Pro plan. The plan itself could not be read.
 - GitHub's docs name no limit for the `xcode-27` label. This repo has had 4 `xcode-27` jobs running at once.
 - GitHub's docs give no queue limit for GitHub-hosted runners. A runner-images maintainer says a macOS job that no machine takes is cancelled after 15 minutes. All four jobs ended 900 or 901 seconds after they were queued.
-- Inferred: the account's limit did not cause the four cancellations, and GitHub was short of runners for them. GitHub has published nothing about that night, so the cause is not confirmed.
+- Inferred: the account's limit did not cause the four cancellations, and GitHub was short of runners for them. GitHub's status page later listed errors in Actions only from 00:47 to 00:50 on 12-11, which covers the last three minutes of one cancel, so the cause is not confirmed.
 
 ## Limits in GitHub's docs
 - Verified: macOS jobs that can run at once, on standard runners: 5 on Free, Pro and Team, 50 on Enterprise. Standard and larger runners share this limit. GitHub Support can raise it ([Actions limits](https://docs.github.com/en/actions/reference/limits#job-concurrency-limits-for-github-hosted-runners)).
@@ -16,7 +16,7 @@ Question from issue #44: why did four `ios` jobs on the `xcode-27` runner end `c
 - Inferred: personal accounts have the Free or Pro plan ([GitHub's plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans)), so the macOS limit is 5.
 - Verified: the limits page, the runner reference and the [larger runners reference](https://docs.github.com/en/actions/reference/runners/larger-runners) name no limit for a single standard label.
 - Verified: the limits page gives a job queue time only for self-hosted runners (24 hours). For GitHub-hosted macOS runners it says that "during periods of high demand, jobs that run on macOS runners may take longer to start".
-- Reported: a [runner-images maintainer](https://github.com/actions/runner-images/issues/15291#issuecomment-7035028373) wrote on 2026-11-20 that these jobs "are cancelled because no machine becomes available in time", that this is "a capacity issue with the macOS hosted runners", and that the cancel after 15 minutes is automatic. On [2026-11-12](https://github.com/actions/runner-images/issues/15291#issuecomment-6828064085) the same person wrote that `timeout-minutes` does not cause it.
+- Reported: a [runner-images maintainer](https://github.com/actions/runner-images/issues/15291#issuecomment-7035028373) wrote on 2026-11-20 that these jobs "are cancelled because no machine becomes available in time", that this is "a capacity issue with the macOS hosted runners", and that the cancel after 15 minutes is automatic. On [2026-11-13](https://github.com/actions/runner-images/issues/15291#issuecomment-6828064085) the same person wrote that `timeout-minutes` does not cause it.
 
 ## This repo's run history
 Counted from `gh api repos/cnrrt/rea-strong/actions/runs` and each run's `jobs?filter=all`, up to 01:05 on 2026-12-11. A job's wait is `started_at` minus `created_at`.
@@ -38,15 +38,16 @@ Each has no steps, an empty `runner_name`, and one annotation: "The job was not 
 
 ### Concurrency and waits
 - Verified: 4 `xcode-27` jobs of this repo ran at once from 13:55:37 to 13:58:58 on 2026-12-09 (jobs 148054956797, 148057731152, 148057768993 and 148058231987).
-- Verified: from 12-03 to 01:05 on 12-11 there were 42 `xcode-27` job attempts. 37 got a runner, 33 of them within 7 s. The other four waited 57 s (12-07), 135 s (12-10), 355 s (12-10) and 303 s (12-11).
-- Verified: 5 attempts never ran a step. Four are in the table above. The fifth, on 12-03, ended after 8 min 33 s, in the second that a newer run of the same PR was created.
+- Verified: from 12-03 to 01:05 on 12-11 there were 42 `xcode-27` job attempts. 38 got a runner, 34 of them within 7 s, and 37 ran a step. The other four waited 57 s (12-07), 135 s (12-10), 355 s (12-10) and 303 s (12-11).
+- Verified: 5 attempts never ran a step. Four are in the table above. The fifth, on 12-03, got a runner 3 s after it was queued and ended 8 min 33 s later, in the second that the jobs of a newer run of the same PR were created. Its annotation is a concurrency cancel: "Canceling since a higher priority waiting request for ci-refs/pull/1/merge exists".
 - Verified: job 149140489922 on `main` waited 355 s on 12-10. For the last 182 s of that, no other `ios` job of this repo was running.
 
 ## Cause
 - Inferred: the account's macOS limit did not hold these jobs back. At most one other macOS job of the account ran during any of the four windows, the limit is 5, and 4 `xcode-27` jobs had run at once on 12-09.
 - Inferred: GitHub had too few macOS runners for them. The annotation is the one the maintainer put down to capacity. Job 149278688864 waited 303 s while no other macOS job of the account was running.
-- Reported: other repos saw the same annotation on `xcode-27` on [12-03](https://github.com/orgs/community/discussions/214701), [12-04](https://github.com/actions/runner-images/issues/15291#issuecomment-7420316234) and [12-08](https://github.com/orgs/community/discussions/215053). The maintainer's comments are from November and name `macos-15`, `macos-26` and `macos-15-intel`.
+- Reported: other repos saw the same annotation on `xcode-27` on [12-04](https://github.com/orgs/community/discussions/214701), [12-05](https://github.com/actions/runner-images/issues/15291#issuecomment-7420316234) and [12-08](https://github.com/orgs/community/discussions/215053). The maintainer's comments are from November and name `macos-15`, `macos-26` and `macos-15-intel`.
 - Not confirmed: [githubstatus.com](https://www.githubstatus.com) listed no incident for 12-10 or 12-11 when read at 00:57 on 12-11, and showed Actions as operational. The maintainer says the page does not report single runner labels.
+- Verified later: at 01:44 on 12-11 githubstatus.com resolved "Incident with Multiple GitHub Services" (https://stspg.io/hq5y3z9g58bs). It says that between 15:47 and 15:50 UTC, 00:47 to 00:50 on 12-11, users may have seen errors across GitHub.com, Actions and the APIs. Of the four cancels, only PR #43's attempt 2, queued from 00:35:17 to 00:50:17, overlaps it.
 - Not known: whether the 15-minute cancel also applies to a job that is waiting on the account's concurrency limit.
 
 ## Changes that would help
