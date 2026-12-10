@@ -78,7 +78,8 @@ All of these are proposals. None was applied.
 - This changes `ci.yml`, the Checks section of core 4 ("Both run on every PR") and of core 7. It does nothing for PRs that change the app.
 
 ### 4. A workflow that re-runs the job by itself
-- Reported: a user [proposes](https://github.com/actions/runner-images/issues/15291#issuecomment-7235505344) a `workflow_run` workflow with `actions: write` that re-runs only jobs that never got a machine.
+- Reported: a user [proposes](https://github.com/actions/runner-images/issues/15291#issuecomment-7235505344) a `workflow_run` workflow with `actions: write`, and says it re-runs only jobs that never got a machine.
+- Verified: the proposed workflow counts the run's jobs that ended `cancelled` with no steps, and if any did, it runs `gh run rerun "$RUN_ID" --failed`. `gh run rerun --help` (gh 2.104.0) says `--failed` reruns "only failed jobs, including dependencies", so a job in the same run that failed a test runs again too.
 - Verified: `workflow_run` fires only when the workflow file is on the default branch ([events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run)).
 - Not tested: whether it fires again after a re-run that was requested with `GITHUB_TOKEN`.
 - Proposed: wait. It adds a workflow with write access, and 1 and 2 may be enough. It would need an entry in `docs/decisions.md`.
