@@ -85,6 +85,9 @@ REA's own setup registers it for every project. Here `claude mcp add --scope loc
 ### Strong runs in the Android emulator (owner, 2026-12-01)
 REA has no iOS support, and Strong has an Android app from the same company. The emulator uses a throwaway Google account, and the owner's own Strong account never signs in there, so the owner's history and subscription stay out of reach.
 
+### Strong signs in with Google, using the throwaway account (owner, 2026-12-10)
+Strong v6.3.1 opens on a sign-in screen and cannot be used without an account (#10, attempt 1). The screen offers Register, Log in, and Continue with Google, Facebook or Apple. The owner chose Continue with Google with the throwaway Google account that is already signed in on the emulator (#38). The analyst types nothing, and the project gets no new secret. Signing in this way accepts Strong's terms for the throwaway account. The rejected options were a new Strong account registered with a username, password and email from the owner, and phase a with no account, from Strong's help center and the owner's CSV only. #10's second attempt signed in this way on 2026-12-10. The first try returned to the welcome screen, and the second worked. The cause of the first failure is not known. If Strong refuses the sign-in later, the question goes back to the owner.
+
 ## How agents work
 
 ### The queue is GitHub Issues (owner, 2026-12-01)

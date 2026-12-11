@@ -38,7 +38,7 @@ REA is morluto/rea, an MCP server and skill for reverse engineering. It is pinne
 
 ### Phase a: black-box, now
 - An REA analyst uses Strong the way a person would. T3's device tools tap and swipe: `device_list`, then `device_open`, then the `agent-device` command it returns. REA reads the screen, `logcat` and the package details from `dumpsys`.
-- Strong runs under the throwaway Google account the owner signed in with. The owner's own Strong account stays out of the emulator. If Strong asks for an account, register a new one.
+- Strong runs under the throwaway Google account that is signed in to Google Play on the emulator (#9). The owner's own Strong account stays out of the emulator. Strong asks for an account, so the analyst taps Continue with Google and picks that throwaway account (#38, `docs/decisions.md`).
 - Other sources: Strong's public help center, and a CSV the owner exports from their own account, which stays in `~/rea-work/strong/`.
 - Raw material goes to `~/rea-work/strong/<issue>/`. Findings go to `docs/research/strong/<topic>.md`, in the analyst's own words: each screen, the steps between screens, the terms Strong shows, and what each control does. The repo gets no images and no copied text.
 

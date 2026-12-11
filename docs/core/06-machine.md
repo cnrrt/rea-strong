@@ -107,14 +107,14 @@ Checks: `claude mcp list` in the main checkout shows `rea` as connected, `git st
 | `.ci/` in each checkout | script output, ignored by git |
 
 ## Accounts and secrets
-The owner signs in to each account, and agents use the session the owner left in each tool.
+The owner signs in to each account, and agents use the session the owner left in each tool. The one exception is the Strong account, which an REA analyst creates in the emulator with Strong's Continue with Google and the throwaway Google account (#38).
 
 | Account or secret | Kept in |
 |---|---|
 | GitHub `cnrrt` | `gh`'s entry in the system keyring |
 | the signing Apple ID: free, and separate from the owner's main Apple ID | xtool's own store (`xtool auth login`) |
 | the throwaway Google account | Google Play inside the emulator |
-| a Strong account, only if Strong asks for one: new, never the owner's own | Strong inside the emulator |
+| the Strong account, made with Continue with Google and the throwaway Google account, never the owner's own | Strong inside the emulator |
 | `CLAUDE_CODE_OAUTH_TOKEN`, made by `claude setup-token` | the repo's GitHub Actions secrets |
 
 Their values never go into a tracked file, a log, a commit, an issue, a PR, a launch message or chat.
