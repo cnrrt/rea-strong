@@ -13,14 +13,14 @@ What the code is made of, how a build reaches the owner's iPhone, and how REA st
 Logic that needs no Apple framework goes in WorkoutCore, where its tests run on mrid6 in about a minute. A UI test keeps a named screenshot of each screen it checks (`XCTAttachment` with `lifetime = .keepAlways`). Those screenshots are the only way an agent sees the app. Layouts target the owner's iPhone. From the SwiftUI Pro skill's `references/resizability.md`, follow the rules that apply on any iPhone and skip the ones for iPhone Duo's two displays and its fold (`docs/decisions.md`).
 
 ## Checks
-Both run on every PR and on pushes to `main`, and a PR merges only when both pass. When pushes to `main` come quickly, a running run finishes, and of the runs queued behind it only the newest runs. The others end `cancelled`.
+Both run on pushes to `main` and on manual runs, and a PR merges only when both pass. On a PR, `linux` always runs. `ios` is skipped when every file the PR changes is on the list of doc paths in the `changes` job of `.github/workflows/ci.yml`, and GitHub counts the skipped check as passed. `ios` also runs when that job fails. A file that a build bundles, such as the training plan, stays out of the doc paths. When pushes to `main` come quickly, a running run finishes, and of the runs queued behind it only the newest runs. The others end `cancelled`.
 
 | Check | Runs | On |
 |---|---|---|
 | `linux` | `scripts/ci.sh`: shellcheck, actionlint, the WorkoutCore tests | `ubuntu-24.04` |
 | `ios` | `scripts/ios-test.sh`: the WorkoutCore tests, the app build, the UI tests on an iPhone simulator | the `xcode-27` runner with Xcode 27.1 |
 
-The `ios` job uploads the `ios-test` artifact: `summary.json`, `xcodebuild.log`, and the screenshots under `attachments/`. `scripts/ci-fetch.sh` downloads it. `DEVELOPER_DIR` in `.github/workflows/ci.yml` pins Xcode, and a move to a newer Xcode is its own PR.
+The `ios` job uploads the `ios-test` artifact: `summary.json`, `xcodebuild.log`, and the screenshots under `attachments/`. `scripts/ci-fetch.sh` downloads it. A run that skips `ios` has no artifacts, so its PR has no screenshots. `DEVELOPER_DIR` in `.github/workflows/ci.yml` pins Xcode, and a move to a newer Xcode is its own PR.
 
 ## From main to the iPhone
 1. In a run on `main`, after the tests pass, the `ios` job also runs `scripts/ios-ipa.sh` and uploads the `unsigned-ipa` artifact, which GitHub keeps for 30 days. The run leaves that artifact only when its `ios` job passes and the run is not cancelled.

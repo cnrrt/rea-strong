@@ -40,6 +40,9 @@ Anyone may reuse the code if they keep the copyright notice.
 ### Builds run on GitHub's macOS runners (2026-11-29)
 Both of the owner's machines run Linux. Standard runners cost nothing on a public repository, while a private one counts each macOS minute as 10. The cost: every iOS build waits for a remote job, and an agent sees the UI only through the screenshots that job uploads.
 
+### `ios` skips PRs that change only docs (owner, 2026-12-11)
+The owner chose option b of #46, which includes this skip. A PR that changes only docs builds the same app as `main`. Up to 01:05 on 2026-12-11, 23 of the 33 `ios` job attempts on PRs were on such PRs, and each job can end `cancelled` when no macOS runner takes it (`docs/research/2026-12-11-github-macos-runner-queue.md`). The workflow skips with a job's `if`, because a workflow skipped by a path filter leaves the required check pending and blocks the merge. The list names doc paths instead of every `*.md`, because the training plan, which every build bundles, may be Markdown. Pushes to `main` always run `ios`, which builds the IPA. The cost: a PR that changes only docs has no screenshots.
+
 ### No app builds on mrid6 (owner, 2026-12-01)
 xtool and omarchy-apple-dev build iOS apps on Linux with the SDK from `Xcode.xip`. Sections 2.5 and 2.7 of the Xcode and Apple SDKs Agreement forbid using that SDK on non-Apple hardware. A Mac on the network would be the way to get local builds and simulators.
 

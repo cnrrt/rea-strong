@@ -24,7 +24,35 @@ jobs:
       - uses: jdx/mise-action@v5
       - run: scripts/ci.sh
 
+  # On a PR, lists the changed files. When all of them are docs, `ios` is skipped, and GitHub counts
+  # a job skipped by its `if` as passing the required check.
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.list.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The checkout is the PR merged into its base branch, so HEAD^1 is the base.
+          fetch-depth: 2
+      - id: list
+        # The doc paths are docs/, .claude/ and the Markdown files at the repo's root. A file that a
+        # build bundles stays out of them. --no-renames lists both paths of a moved file.
+        run: |
+          git diff --no-renames --name-only HEAD^1 HEAD
+          if git diff --no-renames --quiet HEAD^1 HEAD -- . \
+            ':(exclude)docs/' ':(exclude).claude/' ':(exclude,glob)*.md'; then
+            echo 'Every changed file is a doc, so ios is skipped.'
+            echo docs_only=true >>"$GITHUB_OUTPUT"
+          fi
+
   ios:
+    needs: changes
+    # Without !cancelled(), a skipped or failed `changes` job would skip this one too. It runs on
+    # every push and manual run, and when `changes` fails.
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: xcode-27
     timeout-minutes: 45
     env:

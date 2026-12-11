@@ -39,7 +39,7 @@ A free signature lasts 7 days, so run the script at least once a week. Reinstall
 
 ## How changes land
 
-Work is queued as GitHub Issues. Each issue gets its own branch, worktree and pull request. The `linux` job runs `scripts/ci.sh`, and the `ios` job builds the app on the `xcode-27` runner, runs the UI tests and uploads their screenshots. A pull request merges by squash once both jobs pass and a review approves it. A run on `main` leaves an unsigned IPA, kept as a workflow artifact for 30 days, only when its `ios` job passes and the run is not cancelled. Coding agents start from [AGENTS.md](AGENTS.md).
+Work is queued as GitHub Issues. Each issue gets its own branch, worktree and pull request. The `linux` job runs `scripts/ci.sh`, and the `ios` job builds the app on the `xcode-27` runner, runs the UI tests and uploads their screenshots. A pull request that changes only docs skips `ios`, which counts as passing. Every pull request merges by squash once both checks pass and a review approves it. A run on `main` leaves an unsigned IPA, kept as a workflow artifact for 30 days, only when its `ios` job passes and the run is not cancelled. Coding agents start from [AGENTS.md](AGENTS.md).
 
 ## Docs
 
