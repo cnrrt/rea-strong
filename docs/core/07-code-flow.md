@@ -26,6 +26,7 @@ How a change reaches `main`. Who launches workers and reviews is in core 3, `doc
 ## Checks
 - The `linux` and `ios` jobs run on each push to the PR. When they finish, `scripts/ci-fetch.sh` downloads the logs and screenshots into `.ci/remote/<run id>/`. It exits 0 when the run passed, 1 when it failed, and 3 when it has not finished.
 - A red run starts a round: read `failed.log`, fix, run `scripts/ci.sh`, push. After the fifth red round of an attempt, stop and report what failed.
+- An `ios` job that ends `cancelled` with the annotation "The job was not acquired by Runner of type hosted even after multiple attempts" got no runner within 15 minutes (`docs/research/2026-12-11-github-macos-runner-queue.md`). `gh api repos/cnrrt/rea-strong/check-runs/<job id>/annotations` shows the annotation. It is neither a red round nor a failed attempt. Re-run the job with `gh run rerun <run id> --failed`, up to 3 times. If it still gets no runner, report the run id and end, and the next dispatch run re-runs it.
 
 ## Merge
 - A PR merges by squash once both checks pass and a review comment starting with "Approved" names its head commit.
