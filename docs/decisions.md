@@ -64,6 +64,12 @@ The app target sets `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` and `SWIFT_APPRO
 ### Linters pinned with mise (2026-11-29)
 `mise.toml` pins shellcheck 0.11.0 and actionlint 1.7.12, and the `linux` job installs the same versions with `jdx/mise-action`. ai-interviewer and jiadian pin their JDK the same way. `.github/actionlint.yaml` names `xcode-27` as a known runner label, because actionlint 1.7.12 predates it. Adding a Swift formatter is its own issue.
 
+### `scripts/ci-fetch.sh` exits 4 when the download fails (owner, 2026-12-11)
+`gh run download` can fail on a dropped connection, and `scripts/ci-fetch.sh` reported that as a run with no artifacts, so for a passed run it exited 0 and a review could pass without seeing any screenshot (#41). The owner chose to retry the download up to 3 times and then exit 4, a status of its own, and to add 4 to the exit statuses in core 7. A run that has no artifacts keeps its own message. The rejected options were exit 1 after the retries, which would mean either a failed run or a failed download, and no change, with each review left to notice that ci-fetch listed no screenshot. #47 makes the change.
+
+### Runner cancels are not red rounds (owner, 2026-12-11)
+On 2026-12-11 GitHub cancelled five `ios` jobs because no `xcode-27` runner took them within 15 minutes. Four are in `docs/research/2026-12-11-github-macos-runner-queue.md` (#44), and the fifth is job 149305474623 on PR #42, cancelled at 01:26 JST (#30). The owner chose both of that note's proposals that change `docs/core/` (#46). Such a cancel counts neither as a red CI round nor as a failed attempt. A worker re-runs the job up to 3 times, and a dispatch run re-runs it on open PRs and in the newest run on `main`, because `scripts/phone-install.sh` installs the IPA of the newest successful run on `main` (core 2, 3 and 7). #48 adds the other proposal, a skip of `ios` on PRs that change only docs, with its own entry. The rejected options were the rule alone, the skip alone, and neither.
+
 ## Delivery
 
 ### A free Apple ID and a weekly install (owner, 2026-12-01)

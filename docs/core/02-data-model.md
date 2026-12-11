@@ -49,5 +49,5 @@ One pinned issue titled "Dispatch log". Each dispatch run adds one comment: time
 
 ## Limits
 - Slots: 2 running worker, review or REA analyst threads, 1 while the emulator runs.
-- CI: 5 red rounds per attempt.
+- CI: 5 red rounds per attempt. An `ios` job that ends `cancelled` because no runner took it counts neither as a red round nor as a failed attempt (core 7).
 - Attempts: 3 per issue before the owner hears about it.
