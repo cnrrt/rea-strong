@@ -24,7 +24,7 @@ How a change reaches `main`. Who launches workers and reviews is in core 3, `doc
 - Docs that the change makes stale are updated in the same PR.
 
 ## Checks
-- The `linux` and `ios` jobs run on each push to the PR. When they finish, `scripts/ci-fetch.sh` downloads the logs and screenshots into `.ci/remote/<run id>/`. It exits 0 when the run passed, 1 when it failed, and 3 when it has not finished.
+- The `linux` job runs on each push to the PR. So does `ios`, unless every file the PR changes is on the list of doc paths in the `changes` job of `.github/workflows/ci.yml`. A skipped `ios` counts as passed and leaves no screenshots. When they finish, `scripts/ci-fetch.sh` downloads the logs and screenshots into `.ci/remote/<run id>/`. It exits 0 when the run passed, 1 when it failed, and 3 when it has not finished.
 - A red run starts a round: read `failed.log`, fix, run `scripts/ci.sh`, push. After the fifth red round of an attempt, stop and report what failed.
 
 ## Merge
