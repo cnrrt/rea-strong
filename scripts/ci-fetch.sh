@@ -2,7 +2,7 @@
 # Downloads the latest ci run of a branch (default: the current one) into .ci/remote/<run id>/.
 # The ios-test artifact holds summary.json, xcodebuild.log and the UI-test screenshots under
 # attachments/. When the run failed, failed.log holds the output of the failed steps.
-# Exit status: 0 the run passed, 1 it failed, 3 it has not finished.
+# Exit status: 0 the run passed, 1 it failed, 3 it has not finished, 4 the download failed.
 # Usage: scripts/ci-fetch.sh [branch]
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -32,10 +32,41 @@ if [[ $status != completed ]]; then
   exit 3
 fi
 
+# Runs a command up to 3 times and prints the output of the try that succeeds. GitHub calls from
+# mrid6 drop with EOF (issue #41).
+retry() {
+  local try out
+  for try in 1 2 3; do
+    if out=$("$@"); then
+      [[ -z $out ]] || printf '%s\n' "$out"
+      return 0
+    fi
+    echo "[ci-fetch] try $try of 3 failed" >&2
+  done
+  return 1
+}
+
+# gh does not extract over files that exist, so each try starts from an empty directory.
+download() {
+  rm -rf "$dir" && mkdir -p "$dir" && gh run download "$id" --dir "$dir"
+}
+
+download_failed() {
+  echo "[ci-fetch] the download of run $id failed" >&2
+  exit 4
+}
+
 dir=.ci/remote/$id
 rm -rf "$dir"
 mkdir -p "$dir"
-gh run download "$id" --dir "$dir" || echo "[ci-fetch] run $id has no artifacts"
+# The artifact list tells a run with nothing to download from a download that failed.
+count=$(retry gh api "repos/{owner}/{repo}/actions/runs/$id/artifacts" \
+  --jq '[.artifacts[] | select(.expired | not)] | length') || download_failed
+if [[ $count == 0 ]]; then
+  echo "[ci-fetch] run $id has no artifacts"
+else
+  retry download || download_failed
+fi
 if [[ $conclusion != success ]]; then
   gh run view "$id" --log-failed >"$dir/failed.log" 2>&1 || true
   echo "[ci-fetch] output of failed steps: $dir/failed.log"
